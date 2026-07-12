@@ -29,6 +29,15 @@
 @import "@fontsource/source-serif-4/400-italic.css";
 @import "@fontsource/source-serif-4/600.css";
 
+/* Self-hosted Tajawal (Arabic face — the default under dir="rtl"). No CDN.
+   Each weight's CSS carries both the Arabic and Latin subsets with matching
+   unicode-ranges, so RTL screens render Arabic in Tajawal and any inline
+   Latin/numerals stay legible. Bundled here (unlike Amiri, which used to be a
+   finance-only add-on) — Tajawal is now the system's Arabic font. */
+@import "@fontsource/tajawal/400.css";
+@import "@fontsource/tajawal/500.css";
+@import "@fontsource/tajawal/700.css";
+
 /* Tailwind token preset (@theme: canonical + bs-* + legacy colour tokens). */
 @import "./preset.css";
 
@@ -42,11 +51,14 @@
   --font-heading: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-heading-weight: 600;
   --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
-  /* Arabic serif — OPTIONAL. Amiri is finance-only; if the consumer does not
-     load @fontsource/amiri, this falls back to the Latin serif stack, so
-     nothing breaks for LTR/English-only apps (e.g. todo). RTL consumers add
-     `@import "@fontsource/amiri/400.css";` themselves. */
-  --font-amiri: "Amiri", "Source Serif 4", Georgia, "Times New Roman", serif;
+  /* Arabic face — Tajawal (bundled above, weights 400/500/700). This is the
+     system's default Arabic font, applied under html[dir="rtl"]. Falls back to
+     the Latin serif stack if the font ever fails to load. */
+  --font-arabic: "Tajawal", "Source Serif 4", Georgia, "Times New Roman", serif;
+  /* Compat alias: finance's markup + component classes reference --font-amiri
+     for the RTL face. It now resolves to Tajawal, so finance's existing usage
+     keeps working with no markup change (Amiri is no longer the default). */
+  --font-amiri: var(--font-arabic);
 
   --space-1: 5px;
   --space-2: 10px;
@@ -295,8 +307,13 @@ textarea.input { min-height: 90px; resize: vertical; }
 /* — navigation — */
 .nav { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: none; }
 .nav-brand { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 18px; margin-right: auto; }
-.nav a { color: inherit; text-decoration: none; font-size: 14px; }
-.nav a:hover, .nav a[aria-current='page'] { color: var(--color-accent); }
+.nav a {
+  color: inherit; text-decoration: none; font-size: 14px;
+  padding-bottom: 3px; border-bottom: 2px solid transparent;
+}
+.nav a:hover { color: var(--color-accent); }
+/* Active tab is marked with a cyan underline, not just a colour shift. */
+.nav a[aria-current='page'] { color: var(--color-text); border-bottom-color: var(--color-accent); }
 
 /* — tables — */
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -424,10 +441,12 @@ html[dir="rtl"] .bs-th { text-transform: none; letter-spacing: normal; }
 .bs-td { padding: 0.6rem 0.75rem; font-size: 0.875rem; color: var(--color-bs-ink); border-bottom: 1px solid var(--color-bs-rule); font-variant-numeric: tabular-nums; }
 .bs-row:hover { background: var(--color-bs-surface); }
 
-/* Banner (attention) */
+/* Banner (attention) — a genuine callout, but de-boxed: the full border and
+   radius are dropped, leaving a single editorial marker rule on the leading
+   edge over a faint surface tint. */
 .bs-banner {
-  border: 1px solid var(--color-bs-rule-2); border-inline-start: 3px solid var(--color-bs-shortfall-mark);
-  background: var(--color-bs-surface); border-radius: 2px; padding: 0.75rem 1rem;
+  border: 0; border-inline-start: 3px solid var(--color-bs-shortfall-mark);
+  background: var(--color-bs-surface); border-radius: 0; padding: 0.7rem 1rem;
 }
 .bs-banner-title { color: var(--color-bs-shortfall-text); }
 .bs-banner-due { border-inline-start-color: var(--color-bs-income-mark); }
@@ -447,22 +466,25 @@ html[dir="rtl"] .bs-lede { font-family: var(--font-amiri); }
 .bs-mover-row:first-child { border-top: none; }
 .bs-assumptions { font-size: 0.75rem; color: var(--color-bs-faint); border-top: 1px solid var(--color-bs-rule-2); padding-top: 0.6rem; margin-top: 0.85rem; }
 
-/* Hairline stat band */
-.bs-stat-band { display: grid; grid-template-columns: 1fr; border: 1px solid var(--color-bs-rule-2); background: var(--color-bs-surface); }
-.bs-stat-cell { padding: 1rem; border-top: 1px solid var(--color-bs-rule); }
-.bs-stat-cell:first-child { border-top: none; }
-.bs-stat-figure { font-family: var(--font-serif); font-variant-numeric: tabular-nums; font-size: 1.375rem; font-weight: 600; color: var(--color-bs-ink); }
+/* Editorial stat band — rules-free. No outer box, no surface fill, no cell
+   borders: each cell is just an uppercase label (finance wraps it in .lbl) over
+   a big serif figure, cells separated by whitespace. A single hairline above
+   the band sets it off from the section before it — that is the only rule. */
+.bs-stat-band {
+  display: grid; grid-template-columns: 1fr;
+  gap: 1rem 2.5rem;
+  border-top: 1px solid var(--color-bs-rule-2);
+  padding-top: 1.5rem; margin-top: 0.5rem;
+}
+.bs-stat-cell { padding: 0; }
+.bs-stat-figure { font-family: var(--font-serif); font-variant-numeric: tabular-nums; font-size: 2rem; line-height: 1.1; font-weight: 600; color: var(--color-bs-ink); }
 html[dir="rtl"] .bs-stat-figure { font-family: var(--font-amiri); }
 @media (min-width: 640px) {
   .bs-stat-band { grid-template-columns: repeat(2, 1fr); }
-  .bs-stat-cell { border-top: none; border-inline-start: 1px solid var(--color-bs-rule); }
-  .bs-stat-cell:nth-child(odd) { border-inline-start: none; }
-  .bs-stat-cell:nth-child(n+3) { border-top: 1px solid var(--color-bs-rule); }
+  .bs-stat-figure { font-size: 2.25rem; }
 }
 @media (min-width: 1024px) {
   .bs-stat-band { grid-template-columns: repeat(4, 1fr); }
-  .bs-stat-cell { border-top: none !important; border-inline-start: 1px solid var(--color-bs-rule); }
-  .bs-stat-cell:nth-child(4n+1) { border-inline-start: none; }
 }
 
 /* Forecast chart */
@@ -506,13 +528,18 @@ html[dir="rtl"] .bs-input-sm { font-family: var(--font-amiri); }
 .bs-input-sm:focus { outline: none; border-color: var(--color-bs-income-mark); }
 .bs-input-sm[aria-invalid="true"] { border-color: var(--color-bs-shortfall-mark); }
 
-/* Panel */
-.bs-panel { background: var(--color-bs-surface); border: 1px solid var(--color-bs-rule-2); border-radius: 3px; padding: 1rem; }
-@media (min-width: 640px) { .bs-panel { padding: 1.5rem; } }
-.bs-panel-sub { background: var(--color-bs-surface); border: 1px solid var(--color-bs-rule); border-radius: 2px; padding: 0.75rem; }
+/* Panel — a LAYOUT container, so it is rules-free: no box, no fill, no border,
+   no radius. Sections are set off by whitespace and by the hairline under their
+   title (.bs-panel-title), never by a surrounding box. Generous rhythm between
+   stacked panels gives the page Broadsheet density. */
+.bs-panel { background: transparent; border: 0; border-radius: 0; padding: 0; }
+.bs-panel + .bs-panel { margin-top: 2.5rem; }
+@media (min-width: 640px) { .bs-panel + .bs-panel { margin-top: 3rem; } }
+.bs-panel-sub { background: transparent; border: 0; border-radius: 0; padding: 0; }
+.bs-panel-sub + .bs-panel-sub { margin-top: 1.5rem; }
 .bs-panel-title {
   font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 700; color: var(--color-bs-ink);
-  border-bottom: 1px solid var(--color-bs-rule-2); padding-bottom: 0.6rem; margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--color-bs-rule-2); padding-bottom: 0.6rem; margin-bottom: 1rem;
 }
 html[dir="rtl"] .bs-panel-title { font-family: var(--font-amiri); }
 

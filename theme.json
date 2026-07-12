@@ -5,7 +5,8 @@
     "heading": "\"Source Serif 4\", Georgia, \"Times New Roman\", serif",
     "body": "\"Source Serif 4\", Georgia, \"Times New Roman\", serif",
     "headingWeight": 600,
-    "arabicOptional": "\"Amiri\", \"Source Serif 4\", Georgia, \"Times New Roman\", serif"
+    "arabic": "\"Tajawal\", \"Source Serif 4\", Georgia, \"Times New Roman\", serif",
+    "arabicNote": "Tajawal is bundled (self-hosted via @fontsource/tajawal, weights 400/500/700) and is the default face under html[dir=\"rtl\"]. The --font-amiri token is kept as a compat alias of --font-arabic so finance's existing markup keeps working."
   },
   "spacing": { "1": "5px", "2": "10px", "3": "15px", "4": "20px", "6": "30px", "8": "40px" },
   "radius": { "sm": "1px", "md": "2px", "lg": "4px" },

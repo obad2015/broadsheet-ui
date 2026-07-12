@@ -29,7 +29,7 @@ Both apps drive their CSS through Tailwind v4. Add **one import** to your CSS en
 `styles.css` bundles everything:
 
 - the **Tailwind token preset** (`@theme` — so `bg-accent`, `text-bs-ink`, `font-serif`, `bg-primary`, … resolve),
-- the **self-hosted Source Serif 4** fonts (`@fontsource/source-serif-4`, weights 400/400-italic/600),
+- the **self-hosted Source Serif 4** fonts (`@fontsource/source-serif-4`, weights 400/400-italic/600) and the **self-hosted Tajawal** Arabic face (`@fontsource/tajawal`, weights 400/500/700),
 - the **light + dark** themes,
 - the **canonical component classes** (`.btn` `.tag` `.field`/`.input` `.card` `.nav` `.table` `.dialog` `.halftone`),
 - the **finance compat layer** (`.bs-*` classes + `--color-bs-*` tokens).
@@ -43,19 +43,9 @@ Tokens/utilities only (no component classes, no fonts):
 
 ### Fonts
 
-Source Serif 4 is imported by `styles.css` automatically — nothing else to do. Works in both Vite and Next because `@fontsource` ships plain CSS + font files that both bundlers resolve from `node_modules`.
+Source Serif 4 (Latin) and Tajawal (Arabic) are both imported by `styles.css` automatically — nothing else to do. Works in both Vite and Next because `@fontsource` ships plain CSS + font files that both bundlers resolve from `node_modules`.
 
-**Arabic (optional, finance-only):** Amiri is *not* bundled (todo is English-only). RTL/Arabic consumers add it themselves and it takes over under `dir="rtl"`:
-
-```bash
-npm install @fontsource/amiri
-```
-```css
-@import "@fontsource/amiri/400.css";
-@import "@fontsource/amiri/700.css";
-```
-
-`var(--font-amiri)` falls back to the Source Serif stack when Amiri isn't loaded, so LTR apps are unaffected.
+**Arabic:** **Tajawal** (`--font-arabic`, weights 400/500/700) is now bundled and is the default face applied under `html[dir="rtl"]` — RTL consumers get it for free, no extra install. Amiri is no longer the default; `--font-amiri` is kept as a **compat alias of `--font-arabic`**, so any markup still referencing `var(--font-amiri)` now renders Tajawal. LTR/English-only apps (e.g. todo) are unaffected — the Arabic subset only activates on Arabic glyphs.
 
 ## Light / dark contract
 
@@ -87,6 +77,7 @@ Dark overrides the same custom-property names as light, so **every** Tailwind ut
 | `--color-accent-{100..900}` | `*-accent-500` … | ramp | ramp (OKLCH) |
 | `--color-accent-2-{100..900}` | `*-accent-2-500` … | ramp | ramp (OKLCH) |
 | `--font-serif` | `font-serif` | Source Serif 4 | — |
+| `--font-arabic` (`--font-amiri` alias) | — | Tajawal | — |
 
 Spacing/radius/shadow are **not** injected into Tailwind's scales (so your `p-4`/`rounded-lg` are untouched). They live as `var(--space-{1,2,3,4,6,8})`, `var(--radius-{sm,md,lg})`, `var(--shadow-{sm,md,lg})` for the component classes and arbitrary values (`p-[var(--space-4)]`).
 

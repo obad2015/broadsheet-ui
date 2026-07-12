@@ -21,6 +21,8 @@ A light ground (`--color-bg` #f3f2f2) with `--color-text` #201e1d and two accent
 
 Source Serif 4 for headings over Source Serif 4 for body text, loaded as `--font-heading` / `--font-body`, with the true italic loaded at the body weight — pull quotes and emphasis take the serif's italic voice, never a synthesized oblique. Density 1.25× and radius 2px are already baked into the `--space-*` / `--radius-*` scales — use the variables, not raw numbers.
 
+Arabic sets in **Tajawal** (`--font-arabic`, weights 400/500/700), self-hosted and bundled — it is the default face under `html[dir="rtl"]`. The `--font-amiri` token is kept as a compat alias of `--font-arabic`, so any markup that still references it now renders Tajawal (Amiri is no longer the default).
+
 ## Icons
 
 Use Phosphor icons (https://phosphoricons.com), in the duotone weight throughout.
@@ -56,7 +58,7 @@ States are built in: hovers and pressed states come from the accent ramp, keyboa
 
 ## Don't
 
-- Do not structure the page with rules, borders or boxes — the page is an open broadsheet. Reserve `.card` (the one boxed component) for genuinely discrete items such as listings, never for layout.
+- Do not structure the page with rules, borders or boxes — the page is an open broadsheet. Reserve `.card` (the one boxed component) for genuinely discrete items such as listings, never for layout. The shipped component layer now follows this itself: the finance `.bs-*` compat classes are rules-free too — stat bands are uppercase-label-over-big-serif-figure separated by whitespace under a single hairline, panels (`.bs-panel`/`.bs-panel-sub`) carry no box or fill and set sections off with whitespace and the hairline under `.bs-panel-title`, tables use hairline row rules with no outer border, and only genuinely discrete items (`.bs-card`, `.bs-modal-card`) stay boxed.
 - Do not use both accents in the same small component.
 - Do not tighten the airy spacing scale (density 1.25×).
 - Do not introduce a sans-serif for UI chrome; the serif is the chrome.
