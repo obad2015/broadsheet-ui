@@ -1,0 +1,69 @@
+{
+  "name": "Broadsheet",
+  "description": "Newsprint set for the web: near-black Source Serif 4 on paper white, with process cyan + magenta used small like spot colour. Light is canonical; dark re-derives the ramps in OKLCH on a dark ground and matches the finance app's dark palette.",
+  "typography": {
+    "heading": "\"Source Serif 4\", Georgia, \"Times New Roman\", serif",
+    "body": "\"Source Serif 4\", Georgia, \"Times New Roman\", serif",
+    "headingWeight": 600,
+    "arabicOptional": "\"Amiri\", \"Source Serif 4\", Georgia, \"Times New Roman\", serif"
+  },
+  "spacing": { "1": "5px", "2": "10px", "3": "15px", "4": "20px", "6": "30px", "8": "40px" },
+  "radius": { "sm": "1px", "md": "2px", "lg": "4px" },
+  "themes": {
+    "light": {
+      "roles": {
+        "bg": "#f3f2f2",
+        "surface": "#eae9e9",
+        "text": "#201e1d",
+        "accent": "#0088b0",
+        "accent-2": "#d6006c",
+        "divider": "color-mix(in srgb, #201e1d 16%, transparent)",
+        "process-yellow": "#edbb00"
+      },
+      "neutral": ["#f8f4f4","#eae7e7","#d7d3d3","#bab6b6","#9b9797","#7d7979","#605d5d","#444141","#2d2b2b"],
+      "accent": ["#e9f8ff","#cbeeff","#99e0ff","#62c5ee","#38a6cf","#1186ac","#006786","#004961","#0a303e"],
+      "accent-2": ["#fff1f4","#ffdee6","#ffc0d0","#ff90b1","#ff458e","#d82071","#aa0b56","#790e3d","#4b1528"],
+      "shadow": {
+        "sm": "0 1px 2px color-mix(in srgb, #2d2b2b 14%, transparent)",
+        "md": "0 3px 10px color-mix(in srgb, #2d2b2b 16%, transparent)",
+        "lg": "0 12px 32px color-mix(in srgb, #2d2b2b 22%, transparent)"
+      }
+    },
+    "dark": {
+      "attribute": "data-scheme=\"dark\"",
+      "fallback": "@media (prefers-color-scheme: dark) :root:not([data-scheme])",
+      "roles": {
+        "bg": "#141209",
+        "surface": "#1b1810",
+        "text": "#ece7da",
+        "accent": "#37c7d4",
+        "accent-2": "#ff61a2",
+        "divider": "color-mix(in srgb, #ece7da 16%, transparent)"
+      },
+      "neutral": ["#1b1810","#2c2819","#3f3a28","#5a5540","#8b8574","#a39d8b","#b8b2a2","#d3cdbe","#ece7da"],
+      "accentOklch": ["oklch(0.30 0.035 202)","oklch(0.37 0.05 202)","oklch(0.45 0.065 202)","oklch(0.55 0.08 202)","oklch(0.64 0.088 202)","oklch(0.71 0.088 202)","oklch(0.762 0.088 202)","oklch(0.84 0.07 202)","oklch(0.91 0.05 202)"],
+      "accent2Oklch": ["oklch(0.32 0.09 356)","oklch(0.40 0.12 356)","oklch(0.48 0.15 356)","oklch(0.57 0.17 356)","oklch(0.64 0.185 356)","oklch(0.705 0.186 356)","oklch(0.77 0.15 356)","oklch(0.85 0.10 356)","oklch(0.92 0.06 356)"],
+      "shadow": {
+        "sm": "0 1px 2px color-mix(in srgb, #000 45%, transparent)",
+        "md": "0 3px 10px color-mix(in srgb, #000 50%, transparent)",
+        "lg": "0 12px 32px color-mix(in srgb, #000 60%, transparent)"
+      }
+    }
+  },
+  "compat": {
+    "note": "finance --color-bs-* namespace, mapped onto canonical tokens/ramps",
+    "map": {
+      "--color-bs-paper": "--color-bg",
+      "--color-bs-surface": "--color-surface",
+      "--color-bs-ink": "--color-text",
+      "--color-bs-ink-2": "--color-neutral-700",
+      "--color-bs-faint": "--color-neutral-500",
+      "--color-bs-rule": "--color-neutral-200",
+      "--color-bs-rule-2": "--color-neutral-300",
+      "--color-bs-income-text": "--color-accent",
+      "--color-bs-income-mark": "--color-accent",
+      "--color-bs-shortfall-text": "--color-accent-2",
+      "--color-bs-shortfall-mark": "--color-accent-2"
+    }
+  }
+}

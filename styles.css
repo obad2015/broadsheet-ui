@@ -1,0 +1,530 @@
+/* broadsheet-ui — the Broadsheet design system as one importable stylesheet.
+ *
+ * "Newsprint set for the web": near-black Source Serif 4 on paper white, with
+ * process cyan + magenta used small like spot colour. Hierarchy from the serif
+ * scale and negative space, not rules or boxes. See design-readme.md for the
+ * full design guidance.
+ *
+ * CONSUME (both Vite/React and Next.js), in your Tailwind CSS entry:
+ *
+ *     @import "tailwindcss";
+ *     @import "broadsheet-ui/styles.css";
+ *
+ * That single import brings in: the Tailwind token preset (preset.css / @theme),
+ * the self-hosted Source Serif 4 fonts, the light + dark themes, the canonical
+ * component classes (.btn/.tag/.field/.card/.nav/.table/.dialog), and the
+ * finance compat layer (.bs-* classes + --color-bs-* tokens).
+ *
+ * LIGHT / DARK CONTRACT (aligned with finance):
+ *   - Light is the default (the canonical `_ds` values, defined in preset.css).
+ *   - Dark is opted into with  <html data-scheme="dark">  (persist your choice),
+ *     and also auto-applies via `prefers-color-scheme: dark` when no data-scheme
+ *     attribute has been stamped yet (avoids a flash before hydration).
+ *   - Stamp data-scheme on <html> before first paint from an inline script to
+ *     avoid a flash of the wrong theme.
+ */
+
+/* Self-hosted Source Serif 4 (Latin serif — body + headings). No CDN. */
+@import "@fontsource/source-serif-4/400.css";
+@import "@fontsource/source-serif-4/400-italic.css";
+@import "@fontsource/source-serif-4/600.css";
+
+/* Tailwind token preset (@theme: canonical + bs-* + legacy colour tokens). */
+@import "./preset.css";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Non-Tailwind tokens — spacing / radius / shadow scales and the extra font
+   families. Kept out of the @theme preset so they don't retune a consumer's
+   Tailwind spacing/radius utilities; consumed by the component classes below
+   and available via var() / arbitrary values.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --font-heading: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-heading-weight: 600;
+  --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  /* Arabic serif — OPTIONAL. Amiri is finance-only; if the consumer does not
+     load @fontsource/amiri, this falls back to the Latin serif stack, so
+     nothing breaks for LTR/English-only apps (e.g. todo). RTL consumers add
+     `@import "@fontsource/amiri/400.css";` themselves. */
+  --font-amiri: "Amiri", "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  --space-1: 5px;
+  --space-2: 10px;
+  --space-3: 15px;
+  --space-4: 20px;
+  --space-6: 30px;
+  --space-8: 40px;
+
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 4px;
+
+  --shadow-sm: 0 1px 2px color-mix(in srgb, #2d2b2b 14%, transparent);
+  --shadow-md: 0 3px 10px color-mix(in srgb, #2d2b2b 16%, transparent);
+  --shadow-lg: 0 12px 32px color-mix(in srgb, #2d2b2b 22%, transparent);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DARK THEME
+   Overrides the canonical role + ramp custom properties (defined light in
+   preset.css) under the SAME names, so every Tailwind utility and every
+   component class flips automatically. Base roles use finance's dark values so
+   the two apps match in dark; ramps are re-derived in OKLCH on a dark ground
+   (100 = darkest tint near the ground … 900 = lightest), which keeps the
+   ramp-driven components (.tag fills, .card, hovers) reading correctly without
+   per-component dark overrides.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #141209;       /* paper */
+  --color-surface: #1b1810;
+  --color-text: #ece7da;     /* ink */
+  --color-accent: #37c7d4;   /* cyan — matches finance dark */
+  --color-accent-2: #ff61a2; /* magenta — matches finance dark */
+  --color-divider: color-mix(in srgb, #ece7da 16%, transparent);
+
+  /* Neutral ramp (warm) — anchored to finance's dark structural values:
+     200 = rule, 300 = rule-2, 500 = faint, 700 = ink-2, 900 = ink. */
+  --color-neutral-100: #1b1810;
+  --color-neutral-200: #2c2819;
+  --color-neutral-300: #3f3a28;
+  --color-neutral-400: #5a5540;
+  --color-neutral-500: #8b8574;
+  --color-neutral-600: #a39d8b;
+  --color-neutral-700: #b8b2a2;
+  --color-neutral-800: #d3cdbe;
+  --color-neutral-900: #ece7da;
+
+  /* Accent (cyan) ramp — OKLCH, hue ≈ 202; step 700 ≈ #37c7d4. */
+  --color-accent-100: oklch(0.30 0.035 202);
+  --color-accent-200: oklch(0.37 0.05 202);
+  --color-accent-300: oklch(0.45 0.065 202);
+  --color-accent-400: oklch(0.55 0.08 202);
+  --color-accent-500: oklch(0.64 0.088 202);
+  --color-accent-600: oklch(0.71 0.088 202);
+  --color-accent-700: oklch(0.762 0.088 202);
+  --color-accent-800: oklch(0.84 0.07 202);
+  --color-accent-900: oklch(0.91 0.05 202);
+
+  /* Accent-2 (magenta) ramp — OKLCH, hue ≈ 356; step 600 ≈ #ff61a2. */
+  --color-accent-2-100: oklch(0.32 0.09 356);
+  --color-accent-2-200: oklch(0.40 0.12 356);
+  --color-accent-2-300: oklch(0.48 0.15 356);
+  --color-accent-2-400: oklch(0.57 0.17 356);
+  --color-accent-2-500: oklch(0.64 0.185 356);
+  --color-accent-2-600: oklch(0.705 0.186 356);
+  --color-accent-2-700: oklch(0.77 0.15 356);
+  --color-accent-2-800: oklch(0.85 0.10 356);
+  --color-accent-2-900: oklch(0.92 0.06 356);
+
+  /* Elevation on a dark ground — a hairline edge + ambient darkness. */
+  --shadow-sm: 0 1px 2px color-mix(in srgb, #000 45%, transparent);
+  --shadow-md: 0 3px 10px color-mix(in srgb, #000 50%, transparent);
+  --shadow-lg: 0 12px 32px color-mix(in srgb, #000 60%, transparent);
+}
+
+/* Fallback: no data-scheme stamped yet (SSR/tests/pre-hydration) — follow the
+   OS preference. Mirrors the block above. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme]) {
+    color-scheme: dark;
+
+    --color-bg: #141209;
+    --color-surface: #1b1810;
+    --color-text: #ece7da;
+    --color-accent: #37c7d4;
+    --color-accent-2: #ff61a2;
+    --color-divider: color-mix(in srgb, #ece7da 16%, transparent);
+
+    --color-neutral-100: #1b1810;
+    --color-neutral-200: #2c2819;
+    --color-neutral-300: #3f3a28;
+    --color-neutral-400: #5a5540;
+    --color-neutral-500: #8b8574;
+    --color-neutral-600: #a39d8b;
+    --color-neutral-700: #b8b2a2;
+    --color-neutral-800: #d3cdbe;
+    --color-neutral-900: #ece7da;
+
+    --color-accent-100: oklch(0.30 0.035 202);
+    --color-accent-200: oklch(0.37 0.05 202);
+    --color-accent-300: oklch(0.45 0.065 202);
+    --color-accent-400: oklch(0.55 0.08 202);
+    --color-accent-500: oklch(0.64 0.088 202);
+    --color-accent-600: oklch(0.71 0.088 202);
+    --color-accent-700: oklch(0.762 0.088 202);
+    --color-accent-800: oklch(0.84 0.07 202);
+    --color-accent-900: oklch(0.91 0.05 202);
+
+    --color-accent-2-100: oklch(0.32 0.09 356);
+    --color-accent-2-200: oklch(0.40 0.12 356);
+    --color-accent-2-300: oklch(0.48 0.15 356);
+    --color-accent-2-400: oklch(0.57 0.17 356);
+    --color-accent-2-500: oklch(0.64 0.185 356);
+    --color-accent-2-600: oklch(0.705 0.186 356);
+    --color-accent-2-700: oklch(0.77 0.15 356);
+    --color-accent-2-800: oklch(0.85 0.10 356);
+    --color-accent-2-900: oklch(0.92 0.06 356);
+
+    --shadow-sm: 0 1px 2px color-mix(in srgb, #000 45%, transparent);
+    --shadow-md: 0 3px 10px color-mix(in srgb, #000 50%, transparent);
+    --shadow-lg: 0 12px 32px color-mix(in srgb, #000 60%, transparent);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════════════════════════════════ */
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+  min-width: 320px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  line-height: 1.12; letter-spacing: -0.015em; margin: 0 0 var(--space-2);
+}
+h1 { font-size: 42px; }
+h2 { font-size: 32px; }
+h3 { font-size: 25px; }
+h4 { font-size: 20px; }
+h5 { font-size: 16px; }
+h6 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+p { margin: 0 0 var(--space-3); }
+a { color: var(--color-accent); text-underline-offset: 3px; }
+img { display: block; max-width: 100%; }
+figure { margin: 0; }
+figcaption {
+  font-size: 11px; margin-top: var(--space-1);
+  color: color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+.text-muted { color: color-mix(in srgb, var(--color-text) 55%, transparent); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+
+/* — rules (present, but the system prefers whitespace — avoid) — */
+.hr { height: 1px; border: 0; margin: var(--space-4) 0; background: var(--color-divider); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CANONICAL COMPONENTS (the `_ds` component layer)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* — buttons — */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer; text-decoration: none;
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 13px; line-height: 1.2; color: var(--color-text);
+  background: transparent; border: 1px solid transparent;
+  padding: calc(var(--space-2) * 0.85) var(--space-3);
+  border-radius: var(--radius-md);
+}
+.btn svg { display: block; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--color-accent); color: var(--color-bg); }
+.btn-primary:hover { background: var(--color-accent-600); }
+.btn-primary:active { background: var(--color-accent-700); }
+.btn-secondary { border-color: var(--color-divider); }
+.btn-secondary:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+.btn-secondary:active { background: color-mix(in srgb, var(--color-text) 14%, transparent); }
+.btn-ghost { color: var(--color-accent); padding-inline: var(--space-1); }
+.btn-ghost:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+.btn-ghost:active { background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
+.btn-icon { width: 34px; height: 34px; padding: 0; }
+.btn-block { width: 100%; margin-top: var(--space-2); }
+
+/* — forms — */
+.field > label {
+  display: block; font-size: 12px; margin-bottom: 5px;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+.input {
+  width: 100%; min-height: 36px; padding: 6px 10px; font: inherit;
+  font-size: 14px; color: var(--color-text); caret-color: var(--color-accent);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider); border-radius: var(--radius-md);
+}
+.input:hover { border-color: color-mix(in srgb, var(--color-text) 45%, transparent); }
+.input:focus-visible { border-color: var(--color-accent); outline-offset: 0; }
+textarea.input { min-height: 90px; resize: vertical; }
+.radio { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
+.radio input, .seg-opt input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+.radio .dot { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1.5px solid var(--color-divider); }
+.radio:hover .dot { border-color: var(--color-accent); }
+.radio input:checked + .dot {
+  border-color: var(--color-accent); background: var(--color-accent);
+  box-shadow: inset 0 0 0 4px var(--color-bg);
+}
+.radio input:focus-visible + .dot { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.seg { display: inline-flex; overflow: hidden; border: 1px solid var(--color-divider); border-radius: var(--radius-md); }
+.seg-opt { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+.seg-opt + .seg-opt { border-left: 1px solid var(--color-divider); }
+.seg-opt:has(input:checked) { background: var(--color-accent); color: var(--color-bg); }
+.seg-opt:not(:has(input:checked)):hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+.seg-opt:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+
+/* — cards — */
+.card {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface);
+}
+.card-kicker { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); }
+.card-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 17px; line-height: 1.2; }
+.card-body { margin: 0; font-size: 13px; opacity: 0.8; flex: 1; }
+.card-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: color-mix(in srgb, var(--color-text) 50%, transparent); }
+.elev-sm { box-shadow: var(--shadow-sm); }
+.elev-md { box-shadow: var(--shadow-md); }
+.elev-lg { box-shadow: var(--shadow-lg); }
+
+/* — tags — */
+.tag { display: inline-flex; align-items: center; font-size: 11px; letter-spacing: 0.02em; padding: 3px 10px; border-radius: calc(var(--radius-md) * 0.75); }
+.tag-accent { background: var(--color-accent-100); color: var(--color-accent-800); }
+.tag-accent-2 { background: var(--color-accent-2-100); color: var(--color-accent-2-800); }
+.tag-neutral { background: var(--color-neutral-100); color: var(--color-neutral-800); }
+.tag-outline { border: 1px solid var(--color-accent); color: var(--color-accent); }
+
+/* — navigation — */
+.nav { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: none; }
+.nav-brand { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 18px; margin-right: auto; }
+.nav a { color: inherit; text-decoration: none; font-size: 14px; }
+.nav a:hover, .nav a[aria-current='page'] { color: var(--color-accent); }
+
+/* — tables — */
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th {
+  text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  padding: var(--space-2); border-bottom: 1px solid var(--color-divider);
+}
+.table td { padding: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent); }
+.table tbody tr:hover { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
+
+/* — dialog — */
+.dialog-backdrop {
+  position: fixed; inset: 0; display: grid; place-items: center; padding: var(--space-4);
+  background: color-mix(in srgb, var(--color-neutral-900) 50%, transparent);
+}
+.dialog {
+  width: min(440px, 100%); display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--space-4); border-radius: var(--radius-lg);
+  background: var(--color-surface); box-shadow: var(--shadow-lg);
+}
+.dialog-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 20px; }
+.dialog-body { font-size: 14px; opacity: 0.85; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+
+/* — print treatments (interface imagery) — */
+.halftone { position: relative; filter: grayscale(0.35) contrast(1.15); overflow: hidden; }
+.halftone::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(0,0,0,0.22) 30%, transparent 32%);
+  background-size: 3px 3px; mix-blend-mode: multiply;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COMPAT LAYER — finance `.bs-*` component classes.
+   Copied from finance's inline Broadsheet block and repointed at this package's
+   tokens (the --color-bs-* aliases from preset.css). Finance can drop its inline
+   block and keep its existing bs-* markup working. Amiri (RTL) is optional: the
+   html[dir="rtl"] rules use var(--font-amiri), which falls back to the serif
+   stack when Amiri isn't loaded — so these are inert/safe for LTR-only apps.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Section label */
+.lbl { display: inline-block; text-transform: uppercase; font-size: 11px; letter-spacing: 0.14em; color: var(--color-bs-faint); }
+html[dir="rtl"] .lbl { text-transform: none; font-size: 13px; font-weight: 700; letter-spacing: normal; border-top: 1px solid var(--color-bs-rule); padding-top: 4px; }
+
+/* Masthead + nav */
+.bs-masthead-title { font-family: var(--font-serif); font-weight: 700; letter-spacing: 0.01em; color: var(--color-bs-ink); }
+html[dir="rtl"] .bs-masthead-title { font-family: var(--font-amiri); }
+.bs-nav-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: 1rem;
+  font-family: var(--font-serif); font-size: 0.875rem; font-weight: 600; white-space: nowrap;
+  color: var(--color-bs-ink-2); border-bottom: 2px solid transparent; margin-bottom: -2px;
+}
+html[dir="rtl"] .bs-nav-link { font-family: var(--font-amiri); }
+.bs-nav-link:hover { color: var(--color-bs-ink); }
+.bs-nav-link-active { color: var(--color-bs-ink); border-bottom-color: var(--color-bs-income-mark); }
+.bs-bottom-nav-link {
+  flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px;
+  font-family: var(--font-serif); font-size: 0.75rem; font-weight: 600;
+  color: var(--color-bs-ink-2); border-top: 2px solid transparent;
+}
+html[dir="rtl"] .bs-bottom-nav-link { font-family: var(--font-amiri); }
+.bs-bottom-nav-link-active { color: var(--color-bs-ink); border-top-color: var(--color-bs-income-mark); }
+
+/* Buttons */
+.bs-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4em;
+  min-height: 44px; padding-inline: 1rem; font-size: 0.8125rem; font-weight: 600;
+  letter-spacing: 0.01em; border-radius: 3px; white-space: nowrap; cursor: pointer;
+}
+.bs-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.bs-btn-primary { background: var(--color-bs-income-mark); color: #06262a; border: 1px solid var(--color-bs-income-mark); }
+.bs-btn-primary:hover:not(:disabled) { background: var(--color-bs-income-text); border-color: var(--color-bs-income-text); color: #fff; }
+.bs-btn-secondary { background: transparent; color: var(--color-bs-ink); border: 1px solid var(--color-bs-rule-2); }
+.bs-btn-secondary:hover:not(:disabled) { border-color: var(--color-bs-ink-2); background: var(--color-bs-surface); }
+.bs-btn-ghost { background: transparent; color: var(--color-bs-ink-2); border: 1px solid transparent; min-height: 44px; min-width: 44px; }
+.bs-btn-ghost:hover:not(:disabled) { color: var(--color-bs-ink); background: var(--color-bs-rule); }
+.bs-btn-danger { background: transparent; color: var(--color-bs-shortfall-text); border: 1px solid var(--color-bs-shortfall-mark); }
+.bs-btn-danger:hover:not(:disabled) { background: var(--color-bs-shortfall-mark); color: #fff; }
+
+/* Tags (status labels) */
+.bs-tag {
+  display: inline-flex; align-items: center; gap: 0.3em; padding: 0.15em 0.55em;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+  line-height: 1.7; border-radius: 2px; white-space: nowrap;
+}
+html[dir="rtl"] .bs-tag { text-transform: none; letter-spacing: normal; }
+.bs-tag-overdue { background: var(--color-bs-shortfall-mark); color: #fff; border: 1px solid var(--color-bs-shortfall-mark); }
+.bs-tag-income { background: transparent; color: var(--color-bs-income-text); border: 1px solid var(--color-bs-income-mark); }
+.bs-tag-neutral { background: transparent; color: var(--color-bs-faint); border: 1px solid var(--color-bs-rule-2); }
+
+/* Chips (toggle filters) */
+.bs-chip {
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.85rem;
+  font-size: 12px; font-weight: 600; border-radius: 999px; border: 1px solid var(--color-bs-rule-2);
+  color: var(--color-bs-ink-2); background: transparent; cursor: pointer; white-space: nowrap;
+}
+.bs-chip:hover { border-color: var(--color-bs-ink-2); }
+.bs-chip-active { background: var(--color-bs-ink); border-color: var(--color-bs-ink); color: var(--color-bs-paper); }
+.bs-chip-active:hover { border-color: var(--color-bs-ink); }
+
+/* Segmented control */
+.bs-segmented { display: inline-flex; align-items: center; border: 1px solid var(--color-bs-rule-2); border-radius: 999px; padding: 2px; gap: 2px; }
+.bs-segmented-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px;
+  padding-inline: 0.65rem; font-size: 12px; font-weight: 600; border-radius: 999px; border: none;
+  color: var(--color-bs-ink-2); background: transparent; cursor: pointer; white-space: nowrap;
+}
+.bs-segmented-btn:hover { color: var(--color-bs-ink); }
+.bs-segmented-btn-active { background: var(--color-bs-ink); color: var(--color-bs-paper); }
+.bs-segmented-btn-active:hover { color: var(--color-bs-paper); }
+
+/* Card (mobile list-item, editorial hairline) */
+.bs-card { background: var(--color-bs-surface); border: 1px solid var(--color-bs-rule-2); }
+.bs-card:active { background: var(--color-bs-rule); }
+
+/* Editorial tables */
+.bs-table { width: 100%; border-collapse: collapse; }
+.bs-th {
+  text-align: start; padding: 0.5rem 0.75rem; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.07em; font-weight: 700; color: var(--color-bs-faint); border-bottom: 1px solid var(--color-bs-rule-2);
+}
+html[dir="rtl"] .bs-th { text-transform: none; letter-spacing: normal; }
+.bs-td { padding: 0.6rem 0.75rem; font-size: 0.875rem; color: var(--color-bs-ink); border-bottom: 1px solid var(--color-bs-rule); font-variant-numeric: tabular-nums; }
+.bs-row:hover { background: var(--color-bs-surface); }
+
+/* Banner (attention) */
+.bs-banner {
+  border: 1px solid var(--color-bs-rule-2); border-inline-start: 3px solid var(--color-bs-shortfall-mark);
+  background: var(--color-bs-surface); border-radius: 2px; padding: 0.75rem 1rem;
+}
+.bs-banner-title { color: var(--color-bs-shortfall-text); }
+.bs-banner-due { border-inline-start-color: var(--color-bs-income-mark); }
+.bs-banner-due .bs-banner-title { color: var(--color-bs-income-text); }
+
+/* Lede (hero sentence) */
+.bs-lede {
+  font-family: var(--font-serif); font-size: 1.375rem; line-height: 1.35; font-weight: 400;
+  color: var(--color-bs-ink); border-bottom: 1px solid var(--color-bs-rule-2); padding-bottom: 1rem; margin-bottom: 1.25rem;
+}
+html[dir="rtl"] .bs-lede { font-family: var(--font-amiri); }
+@media (min-width: 640px) { .bs-lede { font-size: 1.75rem; } }
+.bs-lede-figure { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Movers list */
+.bs-mover-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0; border-top: 1px solid var(--color-bs-rule); }
+.bs-mover-row:first-child { border-top: none; }
+.bs-assumptions { font-size: 0.75rem; color: var(--color-bs-faint); border-top: 1px solid var(--color-bs-rule-2); padding-top: 0.6rem; margin-top: 0.85rem; }
+
+/* Hairline stat band */
+.bs-stat-band { display: grid; grid-template-columns: 1fr; border: 1px solid var(--color-bs-rule-2); background: var(--color-bs-surface); }
+.bs-stat-cell { padding: 1rem; border-top: 1px solid var(--color-bs-rule); }
+.bs-stat-cell:first-child { border-top: none; }
+.bs-stat-figure { font-family: var(--font-serif); font-variant-numeric: tabular-nums; font-size: 1.375rem; font-weight: 600; color: var(--color-bs-ink); }
+html[dir="rtl"] .bs-stat-figure { font-family: var(--font-amiri); }
+@media (min-width: 640px) {
+  .bs-stat-band { grid-template-columns: repeat(2, 1fr); }
+  .bs-stat-cell { border-top: none; border-inline-start: 1px solid var(--color-bs-rule); }
+  .bs-stat-cell:nth-child(odd) { border-inline-start: none; }
+  .bs-stat-cell:nth-child(n+3) { border-top: 1px solid var(--color-bs-rule); }
+}
+@media (min-width: 1024px) {
+  .bs-stat-band { grid-template-columns: repeat(4, 1fr); }
+  .bs-stat-cell { border-top: none !important; border-inline-start: 1px solid var(--color-bs-rule); }
+  .bs-stat-cell:nth-child(4n+1) { border-inline-start: none; }
+}
+
+/* Forecast chart */
+.bs-chart-axis { font-family: var(--font-serif); font-size: 11px; fill: var(--color-bs-faint); }
+html[dir="rtl"] .bs-chart-axis { font-family: var(--font-amiri); }
+.bs-chart-grid { stroke: var(--color-bs-rule); }
+.bs-chart-zero-line { stroke: var(--color-bs-ink-2); stroke-dasharray: 4 3; }
+.bs-chart-line-pos { stroke: var(--color-bs-income-mark); }
+.bs-chart-line-neg { stroke: var(--color-bs-shortfall-mark); }
+.bs-chart-area-pos { fill: var(--color-bs-income-mark); }
+.bs-chart-area-neg { fill: var(--color-bs-shortfall-mark); }
+.bs-chart-dot-pos { fill: var(--color-bs-income-mark); stroke: var(--color-bs-surface); }
+.bs-chart-dot-neg { fill: var(--color-bs-shortfall-mark); stroke: var(--color-bs-surface); }
+.bs-chart-crossing-dot { fill: var(--color-bs-ink); stroke: var(--color-bs-surface); }
+.bs-chart-marker-line { stroke: var(--color-bs-rule-2); }
+.bs-chart-marker-income { fill: var(--color-warning); }
+.bs-chart-marker-cheque { fill: var(--color-bs-ink); }
+.bs-chart-tooltip { background: var(--color-bs-surface); border: 1px solid var(--color-bs-rule-2); color: var(--color-bs-ink); }
+
+/* Field wrapper + label */
+.bs-field { display: flex; flex-direction: column; flex: 1 1 0%; font-size: 0.8125rem; font-weight: 600; color: var(--color-bs-ink-2); }
+.bs-label { font-size: 0.8125rem; font-weight: 600; color: var(--color-bs-ink-2); }
+.bs-hint { margin-top: 0.25rem; font-size: 0.75rem; font-weight: 400; color: var(--color-bs-faint); }
+
+/* Inputs / selects */
+.bs-input, .bs-select {
+  margin-top: 0.35rem; min-height: 44px; width: 100%; padding-inline: 0.75rem; padding-block: 0.5rem;
+  font-family: var(--font-serif); font-size: 0.9375rem; color: var(--color-bs-ink);
+  background: var(--color-bs-surface); border: 1px solid var(--color-bs-rule-2); border-radius: 3px;
+}
+html[dir="rtl"] .bs-input, html[dir="rtl"] .bs-select { font-family: var(--font-amiri); }
+.bs-input::placeholder { color: var(--color-bs-faint); opacity: 1; }
+.bs-input:focus, .bs-select:focus { outline: none; border-color: var(--color-bs-income-mark); }
+.bs-input[aria-invalid="true"] { border-color: var(--color-bs-shortfall-mark); }
+.bs-input-sm {
+  margin-top: 0; min-height: 32px; width: 100%; padding-inline: 0.5rem; padding-block: 0.25rem;
+  font-family: var(--font-serif); font-size: 0.8125rem; color: var(--color-bs-ink);
+  background: var(--color-bs-surface); border: 1px solid var(--color-bs-rule-2); border-radius: 2px;
+}
+html[dir="rtl"] .bs-input-sm { font-family: var(--font-amiri); }
+.bs-input-sm:focus { outline: none; border-color: var(--color-bs-income-mark); }
+.bs-input-sm[aria-invalid="true"] { border-color: var(--color-bs-shortfall-mark); }
+
+/* Panel */
+.bs-panel { background: var(--color-bs-surface); border: 1px solid var(--color-bs-rule-2); border-radius: 3px; padding: 1rem; }
+@media (min-width: 640px) { .bs-panel { padding: 1.5rem; } }
+.bs-panel-sub { background: var(--color-bs-surface); border: 1px solid var(--color-bs-rule); border-radius: 2px; padding: 0.75rem; }
+.bs-panel-title {
+  font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 700; color: var(--color-bs-ink);
+  border-bottom: 1px solid var(--color-bs-rule-2); padding-bottom: 0.6rem; margin-bottom: 0.85rem;
+}
+html[dir="rtl"] .bs-panel-title { font-family: var(--font-amiri); }
+
+/* Modal */
+.bs-modal-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, black 55%, transparent); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
+.bs-modal-card { background: var(--color-bs-surface); border: 1px solid var(--color-bs-rule-2); border-radius: 3px; padding: 1.5rem; max-width: 26rem; width: 100%; }
+
+/* Progress track */
+.bs-progress-track { background: var(--color-bs-rule); }
+
+/* Muted inline chip (references, not a status) */
+.bs-chip-ref {
+  display: inline-flex; align-items: center; padding: 0.1em 0.5em; font-size: 11px; font-weight: 600;
+  color: var(--color-bs-faint); border: 1px solid var(--color-bs-rule-2); border-radius: 2px; white-space: nowrap;
+}

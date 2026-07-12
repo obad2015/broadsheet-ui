@@ -1,0 +1,115 @@
+/* broadsheet-ui — Tailwind v4 preset.
+ *
+ * Exposes the Broadsheet design tokens to Tailwind's utility generator via
+ * `@theme`, so `bg-accent`, `text-bs-ink`, `font-serif`, `bg-primary`, etc. all
+ * resolve to the system's colours in BOTH consuming apps.
+ *
+ * Import this AFTER `@import "tailwindcss";` in your CSS entry:
+ *
+ *     @import "tailwindcss";
+ *     @import "broadsheet-ui/preset";        // tokens + utilities only
+ *
+ * Most consumers should import "broadsheet-ui/styles.css" instead — it pulls
+ * this preset in AND adds the component classes, the dark theme and the fonts.
+ *
+ * These are the LIGHT token values (the canonical `_ds` Broadsheet palette).
+ * The dark theme lives in styles.css, which overrides these same custom-property
+ * names under [data-scheme="dark"]; because the names match, every Tailwind
+ * utility generated here flips automatically in dark mode.
+ *
+ * NOTE: only colours and the serif font family are mapped into Tailwind's theme.
+ * Broadsheet's spacing/radius/shadow scales are deliberately NOT injected into
+ * Tailwind's spacing/radius namespaces (that would silently retune a consumer's
+ * existing `p-4` / `rounded-lg`); they live as plain `--space-*` / `--radius-*`
+ * / `--shadow-*` custom properties in styles.css, consumed by the component
+ * classes and available via `var()` / arbitrary values (`p-[var(--space-4)]`).
+ */
+
+@theme {
+  /* ── Canonical roles (light) ───────────────────────────────────────────── */
+  --color-bg: #f3f2f2;
+  --color-surface: #eae9e9;
+  --color-text: #201e1d;
+  --color-accent: #0088b0;
+  --color-accent-2: #d6006c;
+  --color-divider: color-mix(in srgb, #201e1d 16%, transparent);
+
+  /* Neutral ramp — OKLCH, shared perceptual lightness scale (100 = lightest) */
+  --color-neutral-100: #f8f4f4;
+  --color-neutral-200: #eae7e7;
+  --color-neutral-300: #d7d3d3;
+  --color-neutral-400: #bab6b6;
+  --color-neutral-500: #9b9797;
+  --color-neutral-600: #7d7979;
+  --color-neutral-700: #605d5d;
+  --color-neutral-800: #444141;
+  --color-neutral-900: #2d2b2b;
+
+  /* Accent (cyan) ramp */
+  --color-accent-100: #e9f8ff;
+  --color-accent-200: #cbeeff;
+  --color-accent-300: #99e0ff;
+  --color-accent-400: #62c5ee;
+  --color-accent-500: #38a6cf;
+  --color-accent-600: #1186ac;
+  --color-accent-700: #006786;
+  --color-accent-800: #004961;
+  --color-accent-900: #0a303e;
+
+  /* Accent-2 (magenta) ramp */
+  --color-accent-2-100: #fff1f4;
+  --color-accent-2-200: #ffdee6;
+  --color-accent-2-300: #ffc0d0;
+  --color-accent-2-400: #ff90b1;
+  --color-accent-2-500: #ff458e;
+  --color-accent-2-600: #d82071;
+  --color-accent-2-700: #aa0b56;
+  --color-accent-2-800: #790e3d;
+  --color-accent-2-900: #4b1528;
+
+  /* Fourth process ink — a print-treatment colour only, never interface chrome */
+  --color-process-yellow: #edbb00;
+
+  /* ── Compat aliases: finance's `--color-bs-*` namespace ─────────────────── *
+   * Mapped onto the canonical tokens so finance's existing `bg-bs-surface` /
+   * `text-bs-ink` Tailwind utilities and `.bs-*` component classes keep
+   * resolving after it swaps to this package. They reference the canonical
+   * roles/ramps, so they flip in dark mode with them. */
+  --color-bs-paper: var(--color-bg);
+  --color-bs-surface: var(--color-surface);
+  --color-bs-ink: var(--color-text);
+  --color-bs-ink-2: var(--color-neutral-700);
+  --color-bs-faint: var(--color-neutral-500);
+  --color-bs-rule: var(--color-neutral-200);
+  --color-bs-rule-2: var(--color-neutral-300);
+  --color-bs-income-text: var(--color-accent);
+  --color-bs-income-mark: var(--color-accent);
+  --color-bs-shortfall-text: var(--color-accent-2);
+  --color-bs-shortfall-mark: var(--color-accent-2);
+
+  /* ── Compat aliases: finance's legacy semantic namespace ────────────────── *
+   * Un-migrated finance screens still use `text-primary`, `bg-danger-bg`,
+   * `border-border`, etc. Kept so those utilities keep resolving; new work
+   * should prefer the canonical / bs-* names above. */
+  --color-primary: var(--color-accent);
+  --color-primary-light: var(--color-accent);
+  --color-success: var(--color-accent);
+  --color-success-bg: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));
+  --color-danger: var(--color-accent-2);
+  --color-danger-bg: color-mix(in srgb, var(--color-accent-2) 14%, var(--color-surface));
+  --color-warning: #d9a521;
+  --color-warning-bg: color-mix(in srgb, #d9a521 16%, var(--color-surface));
+  --color-muted: var(--color-bs-faint);
+  --color-muted-dark: var(--color-bs-ink-2);
+  --color-muted-darker: var(--color-bs-ink);
+  --color-border: var(--color-bs-rule-2);
+  --color-bg-subtle: var(--color-surface);
+  --color-text-muted: var(--color-bs-faint);
+  --color-accent-bright: var(--color-accent);
+
+  /* ── Type ──────────────────────────────────────────────────────────────── *
+   * The serif is the chrome. `font-serif` resolves to Source Serif 4. Arabic
+   * consumers load @fontsource/amiri themselves and use var(--font-amiri)
+   * (defined in styles.css, falls back to the serif stack when Amiri is absent). */
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
